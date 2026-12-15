@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meleğe Özel 🌸❤️</title>
+    <meta property="og:title" content="Meleğe Özel 🌸❤️">
+    <meta property="og:description" content="Ekrana dokun ve çiçekler açtır...">
+    <meta name="theme-color" content="#080510">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Mobil tam ekran ve kaydırma engelleme ayarları */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #080510;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #fff;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .font-serif-romantic {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Cam efekti (Glassmorphism) */
+        .glass-panel {
+            background: rgba(24, 15, 38, 0.58);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 192, 224, 0.16);
+        }
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-btn:active {
+            transform: scale(0.94);
+        }
+        /* Parlayan romantik buton */
+        .glow-pink-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+            box-shadow: 0 6px 24px rgba(236, 72, 153, 0.48);
+            transition: all 0.3s ease;
+        }
+        .glow-pink-btn:active {
+            transform: scale(0.95);
+        }
+        /* Mesaj ve kalpli çiçek animasyonları */
+        @keyframes fadeUpSlow {
+            0% { opacity: 0; transform: translateY(20px) scale(0.94); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-message {
+            animation: fadeUpSlow 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-soft {
+            animation: pulseSoft 2.2s infinite ease-in-out;
+        }
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 16s linear infinite;
+        }
+    </style>
+</head>
+<body class="relative select-none">
+
+    <!-- Ana Etkileşimli Çiçek Bahçesi Tuvali -->
+    <canvas id="sceneCanvas"></canvas>
+
+    <!-- Üst Minimal Kontrol Çubuğu -->
+    <header class="fixed top-0 left-0 right-0 z-20 px-4 pt-4 sm:px-6 sm:pt-5 flex items-center justify-between pointer-events-none">
+        <!-- Sol Üst Zarif Başlık Etiketi -->
+        <div class="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-2 pointer-events-auto shadow-md">
+            <span class="text-sm">🌸</span>
+            <span class="text-xs sm:text-sm font-medium text-pink-100/90 tracking-wide">Meleğe Özel</span>
+        </div>
+    </header>
+
+    <!-- Üst Yönlendirme İpucu Metni (Çiçekler açmaya başlayınca yavaşça kaybolur) -->
+    <div id="instructionBanner" class="fixed top-16 sm:top-20 left-0 right-0 z-10 flex justify-center px-4 pointer-events-none transition-all duration-700">
+        <div class="glass-panel px-4 py-1.5 rounded-full text-xs sm:text-sm text-pink-100/90 tracking-wide shadow">
+            <span id="instructionText">Ekrana dokun ve çiçekler açtır... 🌸</span>
+        </div>
+    </div>
+
+    <!-- Kalp Oluştuğunda Beliren "Çiçeklerin en güzeline" ve Kalpli Çiçek Alanı -->
+    <div id="romanticMessageOverlay" class="fixed inset-x-0 bottom-20 sm:bottom-24 z-10 flex flex-col items-center justify-center px-5 text-center pointer-events-none hidden">
+        <div class="glass-panel max-w-sm w-full px-6 py-5 rounded-3xl shadow-2xl border border-pink-400/30 animate-message flex flex-col items-center">
+            
+            <!-- Özel Çizim Kalpli Çiçek Amblemi -->
+            <div class="relative w-14 h-14 mb-2.5 flex items-center justify-center">
+                <!-- Dönen Taç Yaprakları -->
+                <svg class="w-14 h-14 animate-spin-slow drop-shadow-[0_0_12px_rgba(244,114,182,0.65)]" viewBox="0 0 64 64" fill="none">
+                    <g fill="#f9a8d4" fill-opacity="0.9">
+                        <ellipse cx="32" cy="11" rx="7" ry="11"/>
+                        <ellipse cx="32" cy="53" rx="7" ry="11"/>
+                        <ellipse cx="11" cy="32" rx="11" ry="7"/>
+                        <ellipse cx="53" cy="32" rx="11" ry="7"/>
+                        <ellipse cx="17.2" cy="17.2" rx="7" ry="11" transform="rotate(-45 17.2 17.2)"/>
+                        <ellipse cx="46.8" cy="46.8" rx="7" ry="11" transform="rotate(-45 46.8 46.8)"/>
+                        <ellipse cx="46.8" cy="17.2" rx="7" ry="11" transform="rotate(45 46.8 17.2)"/>
+                        <ellipse cx="17.2" cy="46.8" rx="7" ry="11" transform="rotate(45 17.2 46.8)"/>
+                    </g>
+                </svg>
+                <!-- Çiçeğin Tam Ortasındaki Atan Kalp -->
+                <svg class="w-6 h-6 absolute animate-pulse-soft drop-shadow-[0_0_8px_rgba(225,29,72,0.85)]" viewBox="0 0 24 24" fill="#f43f5e">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <!-- Mesaj Metni -->
+            <p id="displayedLoveMessage" class="font-serif-romantic italic text-2xl sm:text-3xl text-pink-100 leading-snug drop-shadow">
+                Çiçeklerin en güzeline
+            </p>
+        </div>
+    </div>
+
+    <!-- Alt Kontrol Paneli: Meleğe Özel -->
+    <footer class="fixed bottom-5 sm:bottom-7 left-0 right-0 z-20 px-4 flex items-center justify-center gap-3 pointer-events-none">
+        <div class="flex items-center gap-3 pointer-events-auto">
+            <!-- Meleğe Özel Butonu (Kalp oluştuktan sonra görünür) -->
+            <button id="resetFlowersBtn" onclick="resetGarden()" class="hidden glass-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-pink-200/90 hover:text-white flex items-center gap-1.5 shadow-lg">
+                <span>Meleğe Özel</span>
+                <span>🌸</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Gizli Özelleştirme & Link Kopyalama Penceresi -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 shadow-2xl border border-pink-300/20 relative">
+            <button onclick="closeShareModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-gray-300 hover:text-white">
+                ✕
+            </button>
+            <h2 class="font-serif-romantic text-xl sm:text-2xl text-pink-100 mb-1">Notu Özelleştir & Paylaş 💌</h2>
+            <p class="text-xs sm:text-sm text-pink-200/70 mb-4">
+                Kalp oluştuğunda kalpli çiçeğin altında görünecek mesajı düzenleyebilir ve linki kopyalayabilirsin.
+            </p>
+
+            <label class="block text-xs font-medium text-pink-200 mb-1.5">Mesajın</label>
+            <textarea id="customMsgInput" rows="2" maxlength="120" placeholder="Çiçeklerin en güzeline" class="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-sm text-white placeholder-pink-200/40 focus:outline-none focus:border-pink-400 resize-none mb-4"></textarea>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="applyMessageLocally()" class="flex-1 glass-btn py-3 px-4 rounded-xl text-xs sm:text-sm font-medium text-pink-100">
+                    Uygula
+                </button>
+                <button onclick="copyShareableLink()" class="flex-1 glow-pink-btn py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white">
+                    Linki Kopyala 🔗
+                </button>
+            </div>
+
+            <div id="copyFeedback" class="hidden mt-3 text-center text-xs text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 rounded-xl py-2 px-3">
+                Link kopyalandı! WhatsApp veya Instagram'dan gönderebilirsin. ✨
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * UYGULAMA DURUMU VE URL PARAMETRESİ
+         */
+        const urlParams = new URLSearchParams(window.location.search);
+        const defaultMessage = "Çiçeklerin en güzeline";
+        const initialMsg = urlParams.get('msg') || defaultMessage;
+
+        const state = {
+            customMessage: initialMsg,
+            flowers: [],
+            ambientParticles: [],
+            sparkles: [],
+            isHeartMorphed: false,
+            morphProgress: 0,
+            autoMorphFlowers: 14,
+            pointer: { isDown: false },
+            bgStars: [],
+            time: 0,
+            audioStarted: false
+        };
+
+        // DOM Elemanları
+        const canvas = document.getElementById('sceneCanvas');
+        const ctx = canvas.getContext('2d');
+        const instructionBanner = document.getElementById('instructionBanner');
+        const resetFlowersBtn = document.getElementById('resetFlowersBtn');
+        const romanticMessageOverlay = document.getElementById('romanticMessageOverlay');
+        const displayedLoveMessage = document.getElementById('displayedLoveMessage');
+
+        displayedLoveMessage.textContent = state.customMessage;
+
+        /**
+         * İLK MÜZİK KUTUSU MELODİSİ VE SES EFEKTLERİ (WEB AUDIO API)
+         */
+        let audioCtx = null;
+        let melodyInterval = null;
+
+        function initMusicBoxAudio() {
+            if (state.audioStarted) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                state.audioStarted = true;
+                startMusicBoxLoop();
+            } catch (e) {
+                console.warn('Ses başlatılamadı:', e);
+            }
+        }
+
+        function playBellNote(freq, duration = 1.4, volume = 0.04) {
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            const now = audioCtx.currentTime;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function startMusicBoxLoop() {
+            // Tatlı müzik kutusu arpej notaları (C majör / A minör döngüsü)
+            const melodyNotes = [
+                523.25, 659.25, 783.99, 1046.50, 783.99, 659.25,
+                440.00, 523.25, 659.25, 880.00, 659.25, 523.25,
+                349.23, 440.00, 523.25, 698.46, 523.25, 440.00,
+                392.00, 493.88, 587.33, 783.99, 587.33, 493.88
+            ];
+            let step = 0;
+
+            playBellNote(melodyNotes[0], 1.6, 0.035);
+            step++;
+
+            melodyInterval = setInterval(() => {
+                if (!audioCtx || audioCtx.state !== 'running') return;
+                playBellNote(melodyNotes[step % melodyNotes.length], 1.6, 0.032);
+                step++;
+            }, 620);
+        }
+
+        function playFlowerPluckSound() {
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+            const note = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+            playBellNote(note, 0.7, 0.045);
+        }
+
+        function playHeartBloomChord() {
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            const chord = [523.25, 659.25, 783.99, 1046.50];
+            chord.forEach((freq, idx) => {
+                setTimeout(() => playBellNote(freq, 2.2, 0.05), idx * 90);
+            });
+        }
+
+        /**
+         * ÇİÇEK PALETLERİ VE ÇİÇEK SINIFI
+         */
+        const FLOWER_PALETTES = [
+            { petal: '#ff7597', inner: '#ffb3c6', center: '#ffd166', glow: 'rgba(255, 117, 151, 0.45)' }, // Kiraz Çiçeği Pembe
+            { petal: '#ff4d6d', inner: '#ff8fa3', center: '#ffe5ec', glow: 'rgba(255, 77, 109, 0.45)' },  // Romantik Gül Kırmızısı
+            { petal: '#c77dff', inner: '#e0aaff', center: '#ffd166', glow: 'rgba(199, 125, 255, 0.45)' }, // Lavanta Moru
+            { petal: '#fff0f3', inner: '#ffccd5', center: '#ffb703', glow: 'rgba(255, 240, 243, 0.45)' }, // Papatya Beyazı
+            { petal: '#ff9e00', inner: '#ffd166', center: '#7f4f24', glow: 'rgba(255, 158, 0, 0.4)' }     // Altın Günçiçeği
+        ];
+
+        class Flower {
+            constructor(x, y, isFiller = false) {
+                this.x = x;
+                this.y = y;
+                this.startX = x;
+                this.startY = y;
+                this.targetX = x;
+                this.targetY = y;
+                this.controlX = x;
+                this.controlY = y;
+
+                this.palette = FLOWER_PALETTES[Math.floor(Math.random() * FLOWER_PALETTES.length)];
+                this.petals = [5, 6, 7, 8][Math.floor(Math.random() * 4)];
+                this.baseSize = isFiller ? (13 + Math.random() * 6) : (16 + Math.random() * 10);
+                this.scale = 0.01;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.015;
+                this.swayPhase = Math.random() * Math.PI * 2;
+                this.stemHeight = isFiller ? 0 : (28 + Math.random() * 26);
+                this.stemProgress = 0;
+                this.isFiller = isFiller;
+            }
+
+            update(dt) {
+                // Açılma animasyonu
+                if (this.scale < 1) {
+                    this.scale += (1 - this.scale) * 0.12;
+                }
+                if (!state.isHeartMorphed && this.stemProgress < 1) {
+                    this.stemProgress += (1 - this.stemProgress) * 0.1;
+                } else if (state.isHeartMorphed && this.stemProgress > 0) {
+                    this.stemProgress = Math.max(0, this.stemProgress - 0.06);
+                }
+
+                this.rotation += this.rotSpeed;
+                this.swayPhase += 0.03;
+
+                if (state.isHeartMorphed) {
+                    // Kavisli Bezier uçuşuyla kalp çerçevesine yerleş
+                    const t = Math.min(1, state.morphProgress);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    const inv = 1 - ease;
+                    const bx = inv * inv * this.startX + 2 * inv * ease * this.controlX + ease * ease * this.targetX;
+                    const by = inv * inv * this.startY + 2 * inv * ease * this.controlY + ease * ease * this.targetY;
+
+                    // Kalp atışı efekti (dış çerçeve nefes alır)
+                    const beat = 1 + Math.sin(state.time * 3.4) * 0.032 * ease;
+                    const cx = canvas.clientWidth / 2;
+                    const cy = canvas.clientHeight * 0.43;
+
+                    this.x = cx + (bx - cx) * beat;
+                    this.y = cy + (by - cy) * beat;
+                } else {
+                    // Hafif rüzgar salınımı
+                    this.x = this.startX + Math.sin(this.swayPhase) * 2.5;
+                }
+            }
+
+            draw(ctx) {
+                ctx.save();
+
+                // Sap çizimi (henüz kalbe dönüşmediyse)
+                if (this.stemProgress > 0.02 && this.stemHeight > 0) {
+                    const topX = this.x;
+                    const topY = this.y;
+                    const bottomX = this.startX;
+                    const bottomY = this.startY + this.stemHeight * this.stemProgress;
+
+                    ctx.beginPath();
+                    ctx.moveTo(bottomX, bottomY);
+                    ctx.quadraticCurveTo((topX + bottomX) / 2 + 5, (topY + bottomY) / 2, topX, topY);
+                    ctx.strokeStyle = `rgba(74, 222, 128, ${0.55 * this.stemProgress})`;
+                    ctx.lineWidth = 2.2;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                }
+
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.scale(this.scale, this.scale);
+
+                // Yumuşak ışıltı halesi
+                const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, this.baseSize * 1.5);
+                grad.addColorStop(0, this.palette.glow);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, this.baseSize * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Dış taç yaprakları
+                for (let i = 0; i < this.petals; i++) {
+                    const angle = (i / this.petals) * Math.PI * 2;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.ellipse(0, -this.baseSize * 0.55, this.baseSize * 0.34, this.baseSize * 0.56, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = this.palette.petal;
+                    ctx.fill();
+
+                    // İç yaprak vurgusu
+                    ctx.beginPath();
+                    ctx.ellipse(0, -this.baseSize * 0.45, this.baseSize * 0.18, this.baseSize * 0.34, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = this.palette.inner;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Çiçek merkezi
+                ctx.beginPath();
+                ctx.arc(0, 0, this.baseSize * 0.26, 0, Math.PI * 2);
+                ctx.fillStyle = this.palette.center;
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        /**
+         * ORTASI BOŞ KALP ÇERÇEVESİ KOORDİNAT HESAPLAMA
+         */
+        function getHeartOutlinePoint(t, centerX, centerY, scale) {
+            // Parametrik kalp eğrisi (t: 0 -> 2*PI)
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            return {
+                x: centerX + x * scale,
+                y: centerY + y * scale
+            };
+        }
+
+        function assignFlowerHeartTargets() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const centerX = w / 2;
+            const centerY = h * 0.43;
+            const heartScale = Math.min(w, h) * 0.024;
+
+            // Çerçeveyi dolgun göstermek için toplam 34 çiçeklik dış halka oluştur
+            const totalFrameFlowers = 34;
+            while (state.flowers.length < totalFrameFlowers) {
+                const edgeAngle = Math.random() * Math.PI * 2;
+                const spawnX = centerX + Math.cos(edgeAngle) * (w * 0.55);
+                const spawnY = centerY + Math.sin(edgeAngle) * (h * 0.55);
+                state.flowers.push(new Flower(spawnX, spawnY, true));
+            }
+
+            // Yay uzunluğu boyunca eşit aralıklarla dış kalp çizgisine yerleştir (ortası tamamen boş)
+            const samples = 360;
+            const arcLengths = [0];
+            let prev = getHeartOutlinePoint(0, centerX, centerY, heartScale);
+            for (let i = 1; i <= samples; i++) {
+                const t = (i / samples) * Math.PI * 2;
+                const pt = getHeartOutlinePoint(t, centerX, centerY, heartScale);
+                const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+                arcLengths.push(arcLengths[i - 1] + dist);
+                prev = pt;
+            }
+            const totalLen = arcLengths[samples];
+
+            const count = state.flowers.length;
+            for (let i = 0; i < count; i++) {
+                const targetLen = (i / count) * totalLen;
+                let sampleIdx = 0;
+                while (sampleIdx < samples && arcLengths[sampleIdx] < targetLen) {
+                    sampleIdx++;
+                }
+                const t = (sampleIdx / samples) * Math.PI * 2;
+                const target = getHeartOutlinePoint(t, centerX, centerY, heartScale);
+
+                const f = state.flowers[i];
+                f.startX = f.x;
+                f.startY = f.y;
+                f.targetX = target.x;
+                f.targetY = target.y;
+
+                // Kavisli uçuş kontrol noktası
+                const midX = (f.startX + target.x) / 2;
+                const midY = (f.startY + target.y) / 2;
+                const perpX = -(target.y - f.startY) * 0.25;
+                const perpY = (target.x - f.startX) * 0.25;
+                f.controlX = midX + perpX;
+                f.controlY = midY + perpY;
+            }
+        }
+
+        function triggerFlowerHeartMorph() {
+            if (state.isHeartMorphed) return;
+            state.isHeartMorphed = true;
+            state.morphProgress = 0;
+
+            playHeartBloomChord();
+            assignFlowerHeartTargets();
+
+            // İpucu metnini gizle, mesaj ve "Meleğe Özel" butonunu göster
+            instructionBanner.style.opacity = '0';
+            setTimeout(() => {
+                romanticMessageOverlay.classList.remove('hidden');
+                resetFlowersBtn.classList.remove('hidden');
+            }, 950);
+        }
+
+        function resetGarden() {
+            state.flowers = [];
+            state.sparkles = [];
+            state.isHeartMorphed = false;
+            state.morphProgress = 0;
+
+            romanticMessageOverlay.classList.add('hidden');
+            resetFlowersBtn.classList.add('hidden');
+            instructionBanner.style.opacity = '1';
+        }
+
+        /**
+         * ÇİÇEK EKME VE KIVILCIM EFEKTİ
+         */
+        let lastPlantTime = 0;
+
+        function plantFlowerAt(x, y, isFiller = false) {
+            state.flowers.push(new Flower(x, y, isFiller));
+
+            if (!isFiller) {
+                playFlowerPluckSound();
+
+                // Dokunulan noktada küçük kalp kıvılcımları çıkar
+                for (let i = 0; i < 4; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 0.8 + Math.random() * 1.8;
+                    state.sparkles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 0.6,
+                        alpha: 1,
+                        size: 3 + Math.random() * 3
+                    });
+                }
+
+                // İlk çiçekten sonra ipucu yazısını hafiflet
+                if (state.flowers.length === 1) {
+                    instructionBanner.style.opacity = '0.5';
+                }
+
+                // 14 çiçek dolduğunda otomatik olarak dış kalp çizgisine dönüş
+                if (state.flowers.length >= state.autoMorphFlowers && !state.isHeartMorphed) {
+                    triggerFlowerHeartMorph();
+                }
+            }
+        }
+
+        function handlePointerAction(x, y, isInitialTap) {
+            initMusicBoxAudio();
+            if (state.isHeartMorphed) return;
+
+            const now = performance.now();
+            if (isInitialTap || now - lastPlantTime > 110) {
+                lastPlantTime = now;
+                plantFlowerAt(x, y, false);
+            }
+        }
+
+        /**
+         * PAYLAŞIM / NOT DÜZENLEME MODALI FONKSİYONLARI
+         */
+        function closeShareModal() {
+            const modal = document.getElementById('shareModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyMessageLocally() {
+            const val = document.getElementById('customMsgInput').value.trim();
+            if (val) {
+                state.customMessage = val;
+                displayedLoveMessage.textContent = val;
+            }
+            closeShareModal();
+        }
+
+        function copyShareableLink() {
+            const val = document.getElementById('customMsgInput').value.trim() || state.customMessage;
+            state.customMessage = val;
+            displayedLoveMessage.textContent = val;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('msg', val);
+
+            const tempInput = document.createElement('input');
+            tempInput.value = url.toString();
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const feedback = document.getElementById('copyFeedback');
+            feedback.classList.remove('hidden');
+            setTimeout(() => feedback.classList.add('hidden'), 3200);
+        }
+
+        /**
+         * TUVAL BOYUTLANDIRMA, ARKA PLAN YILDIZLARI VE ANİMASYON DÖNGÜSÜ
+         */
+        function initBackgroundStars() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            state.bgStars = [];
+            const count = Math.floor((w * h) / 7000);
+            for (let i = 0; i < count; i++) {
+                state.bgStars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 0.6 + Math.random() * 1.5,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.015 + Math.random() * 0.025
+                });
+            }
+
+            state.ambientParticles = [];
+            for (let i = 0; i < 24; i++) {
+                state.ambientParticles.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vy: -0.25 - Math.random() * 0.45,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    r: 1.5 + Math.random() * 2.5,
+                    alpha: 0.2 + Math.random() * 0.45
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            initBackgroundStars();
+            if (state.isHeartMorphed) {
+                assignFlowerHeartTargets();
+            }
+        }
+
+        function drawBackground() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+
+            // Derin gece gökyüzü gradyanı
+            const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+            bgGrad.addColorStop(0, '#1e1035');
+            bgGrad.addColorStop(0.55, '#0f081e');
+            bgGrad.addColorStop(1, '#06030d');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Parıldayan yıldızlar
+            for (const star of state.bgStars) {
+                star.phase += star.speed;
+                const alpha = 0.25 + (Math.sin(star.phase) * 0.5 + 0.5) * 0.65;
+                ctx.fillStyle = `rgba(255, 228, 242, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Süzülen polen/ışık parçacıkları
+            for (const p of state.ambientParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y < -10) {
+                    p.y = h + 10;
+                    p.x = Math.random() * w;
+                }
+                ctx.fillStyle = `rgba(244, 114, 182, ${p.alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animateLoop() {
+            state.time += 0.016;
+
+            if (state.isHeartMorphed && state.morphProgress < 1) {
+                state.morphProgress = Math.min(1, state.morphProgress + 0.014);
+            }
+
+            drawBackground();
+
+            // Kıvılcımları güncelle ve çiz
+            for (let i = state.sparkles.length - 1; i >= 0; i--) {
+                const s = state.sparkles[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.alpha -= 0.025;
+                if (s.alpha <= 0) {
+                    state.sparkles.splice(i, 1);
+                    continue;
+                }
+                ctx.fillStyle = `rgba(255, 182, 213, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Çiçekleri güncelle ve çiz
+            for (const flower of state.flowers) {
+                flower.update(0.016);
+                flower.draw(ctx);
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // Dokunmatik ve Fare Etkileşimleri
+        canvas.addEventListener('pointerdown', (e) => {
+            state.pointer.isDown = true;
+            const rect = canvas.getBoundingClientRect();
+            handlePointerAction(e.clientX - rect.left, e.clientY - rect.top, true);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!state.pointer.isDown) return;
+            const rect = canvas.getBoundingClientRect();
+            handlePointerAction(e.clientX - rect.left, e.clientY - rect.top, false);
+        });
+
+        window.addEventListener('pointerup', () => {
+            state.pointer.isDown = false;
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            resizeCanvas();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>
